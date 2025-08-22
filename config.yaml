@@ -1,0 +1,34 @@
+# Book2Summary Configuration
+llm:
+  model: "llama3:8b"  # Default Ollama model
+  base_url: "http://localhost:11434"
+  temperature: 0.9    # Increased for more creative storytelling
+  top_p: 0.9
+  max_tokens: 4096
+  timeout: 120
+  retry_attempts: 3
+  retry_delay: 2
+
+processing:
+  chunk_size_chars: 4500  # Target chunk size in characters
+  chunk_overlap: 200      # Character overlap between chunks
+  sections_min: 6         # Minimum sections in outline
+  sections_max: 10        # Maximum sections in outline
+  word_target: 1800       # Target word count for narration (increased for emotion/plot)
+  word_max: 1950          # Maximum word count for narration (increased)
+
+output:
+  disclaimer: true        # Append legal disclaimer
+  timestamp: true         # Add timestamp to outputs
+  save_intermediates: true # Save clean.txt, chunks.json, etc.
+
+ssml:
+  default_rate: "medium"
+  default_pitch: "medium"
+  emphasis_limit: 5       # Max emphasis tags per section
+  paragraph_break: "400ms"
+  section_break: "800ms"
+
+quality:
+  min_words: 1600         # Minimum acceptable word count (increased)
+  max_ngram_overlap: 0.15 # Max allowed n-gram overlap with source 

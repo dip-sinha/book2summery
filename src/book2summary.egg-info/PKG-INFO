@@ -1,0 +1,341 @@
+Metadata-Version: 2.4
+Name: book2summary
+Version: 0.1.0
+Summary: Local-only pipeline to convert documents into narration scripts using Ollama
+Home-page: https://github.com/book2summary/book2summary
+Author: Book2Summary Team
+Author-email: team@book2summary.dev
+License: MIT
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: End Users/Desktop
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: pymupdf>=1.23.0
+Requires-Dist: pdfminer.six>=20231228
+Requires-Dist: ebooklib>=0.18
+Requires-Dist: lxml>=4.9.0
+Requires-Dist: pydantic>=2.0.0
+Requires-Dist: typer>=0.9.0
+Requires-Dist: rich>=13.0.0
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: requests>=2.31.0
+Requires-Dist: regex>=2023.10.3
+Requires-Dist: ollama>=0.3.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.1.0; extra == "dev"
+Requires-Dist: black>=23.0.0; extra == "dev"
+Requires-Dist: isort>=5.12.0; extra == "dev"
+Requires-Dist: mypy>=1.5.0; extra == "dev"
+Dynamic: author-email
+Dynamic: home-page
+Dynamic: license-file
+Dynamic: requires-python
+
+# Book2Summary
+
+A local-only pipeline that converts long-form documents (PDF/EPUB/TXT) into original 10-15 minute narration scripts using Ollama LLMs.
+
+## Features
+
+- **100% Local Processing**: No cloud APIs, everything runs on your machine
+- **Multiple Formats**: Supports PDF, EPUB, and TXT files
+- **Intelligent Summarization**: Uses hierarchical Map-Reduce-Refine approach
+- **SSML Generation**: Creates speech-optimized markup for narration
+- **Legal Compliance**: Ensures transformative summaries, not verbatim copies
+- **Configurable**: Extensive configuration options via YAML
+
+## Quick Start
+
+### 1. Install Python
+
+You need Python 3.10 or higher. If you don't have it:
+
+**Option 1: Download from python.org (Recommended)**
+1. Go to [python.org/downloads](https://www.python.org/downloads/)
+2. Download Python 3.10 or later
+3. During installation, **check "Add Python to PATH"**
+4. Restart your terminal
+
+**Option 2: Using Package Managers**
+```bash
+# Windows with winget
+winget install Python.Python.3.12
+
+# Windows with Chocolatey
+choco install python
+
+# Or install from Microsoft Store
+```
+
+### 2. Setup Virtual Environment (Automated)
+
+**PowerShell (Recommended):**
+```powershell
+# Run the automated setup script
+powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+**Command Prompt:**
+```cmd
+# Run the batch setup script
+setup.bat
+```
+
+**Manual Setup:**
+```bash
+# Create virtual environment
+python -m venv venv
+
+# Activate it
+# PowerShell:
+.\venv\Scripts\Activate.ps1
+# Command Prompt:
+venv\Scripts\activate.bat
+# Git Bash:
+source venv/Scripts/activate
+
+# Install dependencies
+pip install -e .
+```
+
+### 3. Install Ollama
+
+Download and install Ollama from [ollama.ai](https://ollama.ai)
+
+```bash
+# Pull a recommended model
+ollama pull llama3:8b-instruct
+
+# Or try other models:
+# ollama pull mistral:7b
+# ollama pull qwen2:7b
+
+# Start Ollama server
+ollama serve
+```
+
+### 4. Test the Installation
+
+```bash
+# Test with the example script
+python example.py
+
+# Or try the CLI
+book2summary --help
+```
+
+### 5. Process a Document
+
+```bash
+# Place your document in the inputs folder
+# Then run:
+book2summary summarize --in inputs/your-book.pdf --out-dir outputs
+
+# Generate SSML version
+book2summary ssml --in outputs/script.txt --out outputs/script_ssml.xml
+```
+
+## Virtual Environment Management
+
+### Activating the Environment
+
+Each time you want to use Book2Summary, activate the virtual environment:
+
+**PowerShell:**
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+**Command Prompt:**
+```cmd
+venv\Scripts\activate.bat
+```
+
+**Git Bash:**
+```bash
+source venv/Scripts/activate
+```
+
+### Deactivating the Environment
+
+When you're done:
+```bash
+deactivate
+```
+
+### Troubleshooting Virtual Environment
+
+**PowerShell Execution Policy Issues:**
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+**Python Not Found:**
+- Verify installation: `python --version`
+- Check PATH or reinstall Python with "Add to PATH" option
+
+**Permission Errors:**
+- Run terminal as Administrator
+- Or use: `pip install --user -e .`
+
+## Usage
+
+### Basic Commands
+
+```bash
+# Summarize a document
+book2summary summarize --in inputs/book.pdf --out-dir outputs --model llama3:8b-instruct
+
+# Convert existing script to SSML
+book2summary ssml --in outputs/script.txt --out outputs/script_ssml.xml
+
+# Get document info
+book2summary info inputs/book.pdf
+
+# List available models
+book2summary models
+```
+
+### Advanced Options
+
+```bash
+# Customize processing parameters
+book2summary summarize \
+  --in inputs/book.pdf \
+  --out-dir outputs \
+  --model mistral:7b \
+  --chunk-chars 5000 \
+  --temperature 0.8 \
+  --sections-min 8 \
+  --sections-max 12 \
+  --word-target 1800 \
+  --word-max 2000
+```
+
+### Configuration
+
+Edit `config.yaml` to set default values:
+
+```yaml
+llm:
+  model: "llama3:8b-instruct"
+  temperature: 0.7
+  max_tokens: 4096
+
+processing:
+  chunk_size_chars: 4500
+  word_target: 1700
+  word_max: 1900
+```
+
+## Output Files
+
+- `outputs/clean.txt` - Cleaned and normalized text
+- `outputs/chunks.json` - Text chunks for processing
+- `outputs/maps.json` - Individual chunk summaries
+- `outputs/outline.json` - Structured outline
+- `outputs/script.txt` - Final narration script
+- `outputs/script_ssml.xml` - SSML version for speech synthesis
+
+## Legal Disclaimer
+
+This tool creates **transformative summaries** in the user's own words. It does not copy text verbatim from source materials. All outputs include appropriate disclaimers for educational use.
+
+**Important**: Users are responsible for ensuring their use complies with applicable copyright laws. This tool is intended for:
+- Personal educational use
+- Creating transformative summaries
+- Academic research and study
+
+## Architecture
+
+```
+book2summary/
+├── src/
+│   ├── ingest.py      # Document loading and text extraction
+│   ├── clean.py       # Text cleaning and normalization
+│   ├── chunk.py       # Intelligent text chunking
+│   ├── llm.py         # Ollama LLM interface
+│   ├── pipeline.py    # Main processing orchestration
+│   ├── ssml.py        # SSML generation
+│   ├── io_utils.py    # File operations and validation
+│   └── cli.py         # Command-line interface
+├── tests/             # Unit tests
+├── inputs/            # Place your documents here
+├── outputs/           # Generated files appear here
+├── venv/              # Virtual environment (after setup)
+├── config.yaml        # Configuration settings
+├── setup.ps1          # Automated setup (PowerShell)
+├── setup.bat          # Automated setup (Command Prompt)
+└── requirements.txt   # Alternative dependency file
+```
+
+## Troubleshooting
+
+### Ollama Issues
+
+```bash
+# Check if Ollama is running
+curl http://localhost:11434/api/tags
+
+# Start Ollama if needed
+ollama serve
+
+# List available models
+ollama list
+```
+
+### Memory Issues
+
+- Use smaller models (7B instead of 13B/70B)
+- Reduce `chunk_size_chars` in config
+- Process shorter documents
+
+### Quality Issues
+
+- Adjust `temperature` (0.3-0.9)
+- Try different models
+- Modify section targets
+- Check source document quality
+
+### Installation Issues
+
+- Ensure Python 3.10+ is installed and in PATH
+- Try running setup scripts as Administrator
+- Use `pip install -r requirements.txt` as fallback
+- Check that virtual environment is activated
+
+## Development
+
+```bash
+# Install development dependencies
+pip install -e ".[dev]"
+
+# Run tests
+pytest tests/
+
+# Format code
+black src/ tests/
+isort src/ tests/
+
+# Type checking
+mypy src/
+```
+
+## License
+
+MIT License - see LICENSE file for details.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Add tests for new functionality
+4. Ensure all tests pass
+5. Submit a pull request 
